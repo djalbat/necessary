@@ -3,6 +3,7 @@
 export const PRAGMA_HEADER = "pragma";
 export const ACCEPT_HEADER = "accept";
 export const LOCATION_HEADER = "location";
+export const SET_COOKIE_HEADER = "set-cookie";
 export const USER_AGENT_HEADER = "user-agent";
 export const CONTENT_TYPE_HEADER = "content-type";
 export const AUTHORIZATION_HEADER = "authorization";
@@ -19,6 +20,7 @@ export default {
   PRAGMA_HEADER,
   ACCEPT_HEADER,
   LOCATION_HEADER,
+  SET_COOKIE_HEADER,
   USER_AGENT_HEADER,
   CONTENT_TYPE_HEADER,
   AUTHORIZATION_HEADER,
