@@ -1,6 +1,6 @@
 "use strict";
 
-import Buffer from "buffer";
+import { Buffer } from "buffer";
 
 import { END, DATA, CLOSE, ERROR } from "../constants";
 
