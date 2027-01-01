@@ -379,9 +379,10 @@ request.end();
 - `setHeader()`
 - `contentFromResponse()`
 
-Functions that leverage Node's [Buffer](https://nodejs.org/api/buffer.html) inbuilt modules in order to provide HTTP response functionality.
-The `contentFromResponse()` function is effectively identicial to the `contentFromRequest()` function in the request utilities above, 
-further explanation is given here only in the interests of brevity but both the `request` and `response` objects passed to each function respectively are expected to be instances of the of Node's [readalbe streams](https://nodejs.org/api/stream.html#readable-streams).
+Functions that leverage Node's [Buffer](https://nodejs.org/api/buffer.html) inbuilt module on occasion in order to provide HTTP response functionality.
+The `contentFromResponse()` function is effectively identicial to the `contentFromRequest()` function in the request utilities, by the way. 
+Further explanation is given here in the interests of brevity.
+Both the `request` and `response` objects passed to each function respectively are expected to be instances of the of Node's [readalbe streams](https://nodejs.org/api/stream.html#readable-streams).
 
 * The `setStatus()` function sets the status code on an HTTP response:
 
@@ -403,7 +404,6 @@ setHeader(response, headerName, headerValue);
 * The `contentFromResponse()` function provides a means to reocver a buffer from a stream.
 It is guaranteed to invoke its callback argument once and only once.
 Note that it returns a buffer and *not* a string. 
-In the example below the `JOSN.parse()` function has been used on the content directly, however, because it will automatically decode buffers to strings, assuming UTF-8 encoding:
 
 ```
 function accessTokenFromResponse(response, callback) {
@@ -423,6 +423,8 @@ function accessTokenFromResponse(response, callback) {
   });
 }
 ```
+
+Here the `JOSN.parse()` function has been used on the content directly, because it will automatically decode buffers to strings, assuming UTF-8 encoding:
 
 ## Template utilities
 
