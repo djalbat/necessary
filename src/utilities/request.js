@@ -1,10 +1,12 @@
 "use strict";
 
-const http = require("http"),
-      https = require("https");
+import { Buffer } from "buffer";
 
-import { ERROR, EMPTY_STRING } from "../constants";
+import http from "node:http";
+import https from "node:https";
+
 import { GET_METHOD, POST_METHOD } from "../methods";
+import { END, DATA, ERROR, CLOSE, EMPTY_STRING } from "../constants";
 import { portFromHost, secureFromHost, hostnameFromHost, queryStringFromQuery } from "../utilities/http";
 
 function createRequest(host, uri, query, method, headers, callback) {
@@ -65,8 +67,43 @@ function createPostRequest(host, uri, query, headers, callback) {
   return postRequest;
 }
 
+function contentFromRequest(request, callback) {
+  let content = Buffer.from([]);  ///
+
+  request.on(DATA, (data) => {
+    if (content !== null) {
+      content = Buffer.concat([ content, data ]); ///
+    }
+  });
+
+  request.on(ERROR, () => {
+    if (content !== null) {
+      content = null;
+
+      callback(content);
+    }
+  });
+
+  request.on(CLOSE, () => {
+    if (content !== null) {
+      content = null;
+
+      callback(content);
+    }
+  });
+
+  request.on(END, () => {
+    if (content !== null) {
+      callback(content);
+
+      content = null;
+    }
+  });
+}
+
 export default {
   createRequest,
   createGetRequest,
-  createPostRequest
+  createPostRequest,
+  contentFromRequest
 };

@@ -20,9 +20,10 @@ export { default as versionUtilities } from "./utilities/version";
 export { default as asynchronousUtilities } from "./utilities/asynchronous";
 
 export { default as shellUtilities } from "./utilities/shell";
-export { default as requestUtilities } from "./utilities/request";
 export { default as loggingUtilities } from "./utilities/logging";
+export { default as requestUtilities } from "./utilities/request";
 export { default as packageUtilities } from "./utilities/package";
+export { default as responseUtilities } from "./utilities/response";
 export { default as templateUtilities } from "./utilities/template";
 export { default as fileSystemUtilities } from "./utilities/fileSystem";
 export { default as configurationUtilities } from "./utilities/configuration";

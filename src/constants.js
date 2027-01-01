@@ -1,8 +1,10 @@
 "use strict";
 
+export const END = "end";
 export const ZERO = "0";
 export const DATA = "data";
 export const ERROR = "error";
+export const CLOSE = "close";
 export const STRING = "string";
 export const DEFAULT = "default";
 export const FUNCTION = "function";

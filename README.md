@@ -14,8 +14,9 @@ These cna only be used on Node:
 
 * [Shell utilities](#shell-utilities)
 * [Logging utilities](#logging-utilities)
-* [Request utilities](#request-utilities)
 * [Package utilities](#package-utilities)
+* [Request utilities](#request-utilities)
+* [Response utilities](#response-utilities)
 * [Template utilities](#template-utilities)
 * [File system utilities](#file-system-utilities)
 * [Configuration utilities](#configuration-utilities)
@@ -244,11 +245,43 @@ See below for a usage example.
 
 Finally, log files are rolled over every night. So `./log/example.log` would become `./log/example.28-01-2018.log` and a new `./log/example.log` file would be started at midnight.
 
+## Package utilities
+
+- `getName()`
+- `getAuthor()`
+- `getVersion()`
+- `getLicense()`
+- `getPackagePath()`
+- `getPackageJSON()`
+
+A `getPackageJSON()` function for retrieving the contents of the `package.json` file together with a few helper functions to retrieve the more common entries and a `packagePath()` function that returns the package's path.
+
+* The `getName()`, `getAuthor()`, `getVersion()` and `getLicense()` functions return the value of the requisite entries in the `package.json` file.
+
+```
+const version = getVersion(); // Returns the package version.
+```
+
+From here the package's JSON can be destructured to recover specific entries not covered by the above helper functions.
+
+* The `getPackagePath()` function returns the path of the package, that is, the full path of the directory that contains the package in any `node_modules` directory.
+
+```
+const packagePath = getPackagePath(); // Returns the package's path.
+```
+
+* The `getPackageJSON()` function returns the contents of `pakcage.json` file in JSON form.
+
+```
+const packageJSON = getPackageJSON(); // Returns the contents of the package.json file.
+```
+
 ## Request utilities
 
 - `createRequest()`
 - `createGetRequest()`
 - `createPostRequest()`
+- `contentFromRequest()`
 
 Functions that leverage Node's [HTTP](https://nodejs.org/api/http.html) nad [HTTPS](https://nodejs.org/api/https.html) inbuilt modules in order to provide HTTP request functionality. 
 These functions are deliberately low level. 
@@ -256,11 +289,11 @@ They will take away some of the pain of using the aforementioned modules but wil
 Specifically, methods have to be called on the instance of the [ClientRequest](https://nodejs.org/api/http.html#http_class_http_clientrequest) class that they each return in order to make the request and on the instance of the [IncomingMessage](https://nodejs.org/api/http.html#class-httpincomingmessage) passed to the callback function in order to parse the response.
 
 * The `createRequest()` function provides a means to make arbitrary requests. 
-* It takes `host`, `uri`, `query`, `method`, `headers` and `callback` arguments. 
-* It returns an instance of Node's ClientRequest class. 
-* The callback function must have an `error` argument, which will be `null` if the request is successful, and a `response` argument, which will be an instance of Node's IncomingMessage class. 
-* The `query` and `headers` arguments should be plain old JavaScript objects, with the former being converted into a query string. 
-* The other arguments bar the last callback argument should be strings.
+It takes `host`, `uri`, `query`, `method`, `headers` and `callback` arguments. 
+It returns an instance of Node's ClientRequest class. 
+The callback function must have an `error` argument, which will be `null` if the request is successful, and a `response` argument, which will be an instance of Node's IncomingMessage class. 
+The `query` and `headers` arguments should be plain old JavaScript objects, with the former being converted into a query string. 
+The other arguments bar the last callback argument should be strings.
 
 In the following example a GET request is made. 
 Note that because the request body is empty, it is enough to call the request object's `end()` method in order to make the request. 
@@ -311,9 +344,13 @@ const host = ...,
 readStream.pipe(request);
 ```
 
-Finally, in the following example a `contentFromResponse()` function has been written in order to parse the response to a string in preference to piping it to a file, say:
+Finally, in the following example the `contentFromResponse()` function has been used in order to parse the response to a buffer in preference to piping it to a file, say:
 
 ```
+const { responseUtilities } = require("necessary");
+
+const { contentFromResponse } = responseUtilities;
+
 const host = ...,
       uri = ...,
       query = {
@@ -330,53 +367,61 @@ const host = ...,
       });
 
 request.end();
-
-function contentFromResponse(response, callback) {
-  let content = "";
-
-  response.on("data", (data) => {
-    content += data;
-  });
-
-  response.on("end", () => {
-    callback(content);
-  });
-}
 ```
 
 * The `createGetRequest()` function is identical to the `createRequest()` function except that the `method` argument is omitted and the `headers` argument is optional.
 
 * The `createPostRequest()` function is identical to the `createRequest()` function except that the `method` argument is omitted and the `headers` argument is optional.
 
-## Package utilities
+## Response utilities
 
-- `getName()`
-- `getAuthor()`
-- `getVersion()`
-- `getLicense()`
-- `getPackagePath()`
-- `getPackageJSON()`
+- `setStatus()`
+- `setHeader()`
+- `contentFromResponse()`
 
-A `getPackageJSON()` function for retrieving the contents of the `package.json` file together with a few helper functions to retrieve the more common entries and a `packagePath()` function that returns the package's path.
+Functions that leverage Node's [Buffer](https://nodejs.org/api/buffer.html) inbuilt modules in order to provide HTTP response functionality.
+The `contentFromResponse()` function is effectively identicial to the `contentFromRequest()` function in the request utilities above, 
+further explanation is given here only in the interests of brevity but both the `request` and `response` objects passed to each function respectively are expected to be instances of the of Node's [readalbe streams](https://nodejs.org/api/stream.html#readable-streams).
 
-* The `getName()`, `getAuthor()`, `getVersion()` and `getLicense()` functions return the value of the requisite entries in the `package.json` file.
-
-```
-const version = getVersion(); // Returns the package version.
-```
-
-From here the package's JSON can be destructured to recover specific entries not covered by the above helper functions.
-
-* The `getPackagePath()` function returns the path of the package, that is, the full path of the directory that contains the package in any `node_modules` directory.
+* The `setStatus()` function sets the status code on an HTTP response:
 
 ```
-const packagePath = getPackagePath(); // Returns the package's path.
+const statusCode = 200;
+
+setStatus(response, statusCode);
 ```
 
-* The `getPackageJSON()` function returns the contents of `pakcage.json` file in JSON form.
+* The `setHeader()` function sets the status code on an HTTP response:
 
 ```
-const packageJSON = getPackageJSON(); // Returns the contents of the package.json file.
+const headerName = "content-type",
+      headerValue = "text/plain";
+
+setHeader(response, headerName, headerValue);
+```
+
+* The `contentFromResponse()` function provides a means to reocver a buffer from a stream.
+It is guaranteed to invoke its callback argument once and only once.
+Note that it returns a buffer and *not* a string. 
+In the example below the `JOSN.parse()` function has been used on the content directly, however, because it will automatically decode buffers to strings, assuming UTF-8 encoding:
+
+```
+function accessTokenFromResponse(response, callback) {
+  contentFromResponse(response, (content) => {
+    let accessToken = null;
+
+    try {
+      const json = JSON.parse(content),
+            { access_token = null } = json;
+
+      accessToken = access_token; ///
+    } catch (error) {
+      ///
+    }
+
+    callback(accessToken);
+  });
+}
 ```
 
 ## Template utilities
