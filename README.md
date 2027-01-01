@@ -15,9 +15,9 @@ These cna only be used on Node:
 * [Shell utilities](#shell-utilities)
 * [Logging utilities](#logging-utilities)
 * [Package utilities](#package-utilities)
+* [Template utilities](#template-utilities)
 * [Request utilities](#request-utilities)
 * [Response utilities](#response-utilities)
-* [Template utilities](#template-utilities)
 * [File system utilities](#file-system-utilities)
 * [Configuration utilities](#configuration-utilities)
 
