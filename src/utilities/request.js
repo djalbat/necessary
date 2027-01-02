@@ -1,9 +1,9 @@
 "use strict";
 
-import { Buffer } from "buffer";
-
 import http from "node:http";
 import https from "node:https";
+
+import { Buffer } from "buffer";
 
 import { GET_METHOD, POST_METHOD } from "../methods";
 import { END, DATA, ERROR, CLOSE, EMPTY_STRING } from "../constants";
